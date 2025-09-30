@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Diamond Scale Service</title>
+  <link rel="icon" type="image/png" href="new_logo_dm.jpg">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #1f1f1f, #2c2c2c);
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .card {
+      background: #2a2a2a;
+      border-radius: 1rem;
+      box-shadow: 8px 8px 16px #1a1a1a, -8px -8px 16px #3a3a3a;
+      color: #e0e0e0;
+      position: relative;
+    }
+    .input {
+      background: #1f1f1f;
+      border: 1px solid #444;
+      color: #fff;
+    }
+
+    #certificate {
+      max-width: 210mm;
+      margin: 0 auto;
+      padding: 12mm;
+      box-sizing: border-box;
+      background: white;
+      color: black;
+      border: 4px solid black;
+    }
+
+    .certificate-header {
+      align-items: center;
+      margin-bottom: -60px;
+      font-weight: bold;
+      font-style: italic;
+      text-align: center;
+      font-size: 40px;
+    }
+
+    .certificate-header h2 {
+      flex-grow: 1;
+      text-align: center;
+      margin: 0;
+      font-size: 25px;
+      font-style: italic;
+      text-decoration: underline;
+    }
+
+    #qrCodeCanvas {
+      width: 120px !important;
+      height: 120px !important;
+      margin-top: -80px;
+      margin-left: 590px;
+    }
+  
+
+    .date-result-row {
+      display: flex;
+      gap: 30px;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    .date-box, .result-box {
+      font-weight: bold;
+    }
+
+    @media print {
+      body { margin: 0; padding: 0; background: white; }
+      body * { visibility: hidden; }
+      #certificate, #certificate * { visibility: visible; }
+      #certificate {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 210mm;
+        height: 148.5mm;
+        background: white;
+        border: 3px double black;
+        box-shadow: none;
+        box-sizing: border-box;
+        padding: 6mm;
+        font-size: 13.5px;
+        line-height: 1.4;
+      }
+      #print-logo {
+      display: none ;
+    }
+       #print-logo {
+        display: block !important;  /* force show */
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        height: 130px;
+        width: 130px;
+        z-index: 1000;
+      }
+      #printBtn { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-6">
+
+  <!-- Input Form -->
+  <div class="card p-6 w-full max-w-xl mb-6 border-4 border-black">
+    <h2 class="text-2xl font-bold text-center mb-4">Generate Certificate</h2>
+
+    <!-- Message Box for Errors -->
+    <div id="message" class="hidden px-4 py-2 mb-3 rounded-lg text-center text-white font-semibold"></div>
+
+    <select id="meterMake" class="input w-full p-3 mb-3 rounded-lg">
+      <option value="">Select Meter Make</option>
+      <option value="Superb meter mfg. co">Superb meter mfg. co</option>
+      <option value="Sansui Electronic">Sansui Electronic</option>
+      <option value="Diamond Meter Works">Diamond Meter Works</option>
+    </select>
+
+<select id="vehicleType" class="input w-full p-3 mb-3 rounded-lg">
+      <option value="">Select Vehicle Type</option>
+      <option value="Petrol/CNG">Petrol/CNG</option>
+      <option value="Petrol/LPG">Petorl/LPG</option>
+</select>    <input type="text" id="mvNo" placeholder="Vehicle Number (e.g. MH-18-DD-097)" class="input w-full p-3 mb-3 rounded-lg" maxlength="13">
+    <input type="text" id="meterNo" placeholder="Meter Number" class="input w-full p-3 mb-3 rounded-lg">
+    <input type="number" id="pulses" placeholder="Pulses per Kilometer" class="input w-full p-3 mb-3 rounded-lg">
+
+    <button id="generateBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition">
+      Generate
+    </button>
+  </div>
+
+  <!-- Certificate Display -->
+  <div id="certificate" class="hidden w-full max-w-xl border-4 border-black p-6">
+    <div id="certificateContent">
+      
+      <h1 class="text-xl font-serif font-bold text-center mb-2">
+        DIAMOND SCALE SERVICES
+      </h1>
+      <img src="new_logo_dm.jpg" id="print-logo" alt="Logo">
+      <p class="text-center mb-2">TRADE C NO. MH.16.TC.0314 / GST NO.: 27FKLPS8223R1Z0</p>
+      <p class="text-center mb-2">(METER TESTING CENTER)</p>
+      <p class="text-center mb-2">JUNA MANGALWAR BAZAR, AHILYANAGAR-414001</p>
+      <p class="text-center mb-4">(AUTHORISED OF RTA AHILYANAGAR)</p>
+
+      <div class="certificate-header">
+        <h2>CERTIFICATE</h2>
+        <div id="qrCodeCanvas"></div>
+      </div>
+
+      <p><b>CERTIFICATE No.</b>&nbsp;&nbsp;:- <span id="certNo"></span></p>
+      <p><b>City</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:- AHILYANGAR</p>
+      <p><b>Meter Make</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:-<span id="meterMakeDisplay"></span></p>
+      <p><b>Vehicle Type</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; :-<span id="vehicleTypeDisplay"></span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <b>MV No.</b> :-<b><span id="mvNoDisplay"></span></b></p>
+      <p><b>Meter No.</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:-<span id="meterNoDisplay"></span></p>
+      <p><b>Testing Date</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:-<span id="testDate"></span></p>
+      <p><b>RATE OF FARE</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:-MINIMUM FARE OF Rs. 15.00 FOR THE INITIAL DISTANCE UPTO 1.60 KILOMETER AND THEREAFTER Rs. 0.90 FOR EVERY 100 METERS.</p>
+      <p><b>Detention Charges</b>:-Rs. 54.00 for an hour</p>
+
+      <p class="mt-2">
+        This meter has been tested as required by Rule 141 of the Maharashtra Motor Vehicle Rules 1989 and 
+        has been found to register correctly at <b><span id="testedPulse">1210</span> pulses</b> per kilometre.
+      </p>
+
+      <div class="date-result-row">
+        <div class="date-box"><b>Date</b> :-<span id="testDate2"></span></div>
+        <div class="result-box"><b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Result </b>:-PASS</div>
+      </div>
+
+      <p><b>Valid Through</b> :-<span id="validDate"></span></p>
+      <div class="mt-8 mr-8 text-right font-bold">Authorized Signatory</div>
+      <div class="mt-2 italic text-xs">
+        NOTE: Detention is not separately charged. When the vehicle is on Hire the detained fare is indicated in the meter. Further to proceed to RTO office for Road Test and sealing.
+      </div>
+
+      <div class="mt-4 text-center">
+        <button id="printBtn" class="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold py-2 px-6 rounded-lg transition">
+          Print Certificate
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Vehicle Number Auto-format ---
+    const mvNoInput  = document.getElementById("mvNo");
+    mvNoInput.addEventListener("input", function() {
+      let value = mvNoInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      let formatted = "";
+      if (value.length > 0) formatted += value.substring(0, 2);
+      if (value.length > 2) formatted += "-" + value.substring(2, 4);
+      if (value.length > 4) formatted += "-" + value.substring(4, 6);
+      if (value.length > 6) formatted += "-" + value.substring(6);
+      mvNoInput.value = formatted;
+    });
+
+    // --- Show error message ---
+    function showMessage(message, colorClass) {
+        const messageDiv = document.getElementById("message");
+        messageDiv.innerText = message;
+        messageDiv.className = `px-4 py-2 mb-3 rounded-lg text-center font-semibold ${colorClass} bg-opacity-90`;
+        messageDiv.style.display = "block";
+        setTimeout(() => { messageDiv.style.display = "none"; }, 5000);
+    }
+
+    function generateCertificate() {
+      let certCounter = localStorage.getItem("certCounter");
+      if (!certCounter) certCounter = 15;
+      certCounter = parseInt(certCounter) + 1;
+      localStorage.setItem("certCounter", certCounter);
+      const certFormatted = certCounter.toString().padStart(4, '0');
+
+      const meterMake = document.getElementById("meterMake").value.trim();
+      const vehicleType = document.getElementById("vehicleType").value.trim();
+      const mvNo = document.getElementById("mvNo").value.trim();
+      const meterNo = document.getElementById("meterNo").value.trim();
+      const pulses = document.getElementById("pulses").value.trim();
+
+      // Validation
+      if (!meterMake || !vehicleType || !mvNo || !meterNo || !pulses) {
+        showMessage("⚠️ Please fill all fields!", "text-red-700 bg-red-500");
+        return;
+      }
+     
+        showMessage("✅ Certificate generated successfully!", "text-green-700 bg-green-500");
+
+      const today = new Date();
+      const testDate = today.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const validUntil = new Date(today);
+      validUntil.setFullYear(validUntil.getFullYear() + 2);
+      const validDate = validUntil.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+      document.getElementById("certNo").textContent = certFormatted;
+      document.getElementById("meterMakeDisplay").textContent = meterMake;
+      document.getElementById("vehicleTypeDisplay").textContent = vehicleType;
+      document.getElementById("mvNoDisplay").textContent = mvNo;
+      document.getElementById("meterNoDisplay").textContent = meterNo;
+      document.getElementById("testedPulse").textContent = pulses;
+      document.getElementById("testDate").textContent = testDate;
+      document.getElementById("testDate2").textContent = testDate;
+      document.getElementById("validDate").textContent = `${validDate} or Until Revision of Tariff`;
+
+      const qrData = 
+`Certificate No: ${certFormatted}
+Meter Make: ${meterMake}
+Vehicle Type: ${vehicleType}
+MV No: ${mvNo}
+Meter No: ${meterNo}
+Pulses per km: ${pulses}
+Issued Date: ${testDate}
+Valid Through: ${validDate}`;
+
+      const qrContainer = document.getElementById("qrCodeCanvas");
+      qrContainer.innerHTML = ''; 
+
+      new QRCode(qrContainer, {
+        text: qrData,
+        width: 300,
+        height: 300,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      document.getElementById("certificate").style.display = "block";
+    }
+
+    function printCertificate() {
+      window.print();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("generateBtn").addEventListener("click", generateCertificate);
+      document.getElementById("printBtn").addEventListener("click", printCertificate);
+    });
+  </script>
+
+</body>
+</html>
